@@ -1,5 +1,26 @@
+# Virtual muhitlar (Eng og'ir papkalar)
 .venv/
 .venv-1/
+venv/
+ENV/
+env/
+
+# Python kesh fayllari
 __pycache__/
-staticfiles/
+*.py[cod]
+*$py.class
+
+# Django vaqtinchalik fayllari
 db.sqlite3
+staticfiles/
+static_root/
+media/
+
+# IDE va Tizim fayllari
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Vercel va boshqa servislar
+.vercel/
