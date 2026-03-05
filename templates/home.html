@@ -1,0 +1,136 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kino Stream - Bosh sahifa</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        body { background-color: #0f172a; color: white; font-family: 'Inter', sans-serif; }
+        .glass {
+            background: rgba(255, 255, 255, 0.03);
+            backdrop-filter: blur(15px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        .movie-card:hover { transform: translateY(-10px); transition: 0.4s; }
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-thumb { background: #1e293b; border-radius: 10px; }
+    </style>
+</head>
+<body class="bg-[#0f172a]">
+
+    <nav class="sticky top-0 z-50 glass px-6 py-4 flex flex-wrap justify-between items-center mb-8">
+        <a href="{% url 'home' %}" class="text-2xl font-black text-red-600 tracking-tighter">NETFLIX <span class="text-white font-light text-sm">UZ</span></a>
+        
+        <form action="{% url 'home' %}" method="GET" class="flex-1 max-w-md mx-4 relative">
+            <input type="text" name="q" value="{{ query|default:'' }}" placeholder="Kino qidirish..." 
+                   class="w-full bg-white/5 border border-white/10 rounded-full py-2 px-6 focus:outline-none focus:border-red-500 transition">
+            <button type="submit" class="absolute right-4 top-2 text-gray-400"><i class="fas fa-search"></i></button>
+        </form>
+
+        <div class="flex gap-4 items-center">
+            <span class="text-sm font-medium hidden md:block">Kategoriyalar:</span>
+            <select onchange="location = this.value;" class="bg-transparent border-none focus:ring-0 cursor-pointer">
+                <option value="{% url 'home' %}">Barchasi</option>
+                {% for cat in categories %}
+                    <option value="?category={{ cat.slug }}" {% if request.GET.category == cat.slug %}selected{% endif %}>{{ cat.name }}</option>
+                {% endfor %}
+            </select>
+        </div>
+    </nav>
+
+    {% if featured_movie %}
+    <header class="relative h-[80vh] w-full px-6 mb-12">
+        <div class="relative h-full w-full rounded-[40px] overflow-hidden group">
+            <img src="{{ featured_movie.poster.url }}" class="w-full h-full object-cover opacity-60 group-hover:scale-105 transition duration-700">
+            <div class="absolute inset-0 bg-gradient-to-t from-[#0f172a] via-transparent to-transparent"></div>
+            
+            <div class="absolute bottom-20 left-12 max-w-2xl">
+                <span class="bg-red-600 px-4 py-1 rounded-full text-xs font-bold uppercase mb-4 inline-block">Asosiy Tavsiya</span>
+                <h1 class="text-6xl font-black mb-4 leading-tight">{{ featured_movie.title }}</h1>
+                <p class="text-lg text-gray-300 mb-8 line-clamp-3">{{ featured_movie.description }}</p>
+                <div class="flex gap-4">
+                    <a href="{% url 'movie_detail' featured_movie.pk %}" class="bg-white text-black px-10 py-4 rounded-2xl font-bold flex items-center gap-2 hover:bg-gray-200 transition">
+                        <i class="fas fa-play"></i> Ko'rish
+                    </a>
+                    <button class="glass px-8 py-4 rounded-2xl font-bold hover:bg-white/10 transition">
+                        <i class="fas fa-info-circle"></i> Tafsilotlar
+                    </button>
+                </div>
+            </div>
+        </div>
+    </header>
+    {% endif %}
+
+    <main class="px-6 pb-20">
+        {% if trending_movies %}
+        <section class="mb-16">
+            <h2 class="text-2xl font-bold mb-6 flex items-center gap-3">
+                <i class="fas fa-fire text-orange-500"></i> Trenddagi kinolar
+            </h2>
+            <div class="flex overflow-x-auto gap-6 pb-6 snap-x">
+                {% for movie in trending_movies %}
+                <a href="{% url 'movie_detail' movie.pk %}" class="min-w-[200px] snap-start glass rounded-2xl overflow-hidden movie-card">
+                    <img src="{{ movie.poster.url }}" class="w-full h-72 object-cover">
+                    <div class="p-4 text-center">
+                        <h3 class="font-bold text-sm truncate">{{ movie.title }}</h3>
+                        <p class="text-xs text-gray-500 mt-1">{{ movie.year }}</p>
+                    </div>
+                </a>
+                {% endfor %}
+            </div>
+        </section>
+        {% endif %}
+
+        <section>
+            <h2 class="text-2xl font-bold mb-8">
+                {% if query %} Qidiruv natijalari: "{{ query }}" {% else %} Barcha kinolar {% endif %}
+            </h2>
+            
+            <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-8">
+                {% for movie in movies %}
+                <div class="relative group cursor-pointer">
+                    <a href="{% url 'movie_detail' movie.pk %}">
+                        <div class="relative overflow-hidden rounded-2xl shadow-2xl">
+                            <img src="{{ movie.poster.url }}" class="w-full h-80 object-cover group-hover:scale-110 transition duration-500">
+                            <div class="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition flex items-center justify-center">
+                                <div class="bg-red-600 h-16 w-16 rounded-full flex items-center justify-center scale-75 group-hover:scale-100 transition duration-300">
+                                    <i class="fas fa-play text-xl"></i>
+                                </div>
+                            </div>
+                            <div class="absolute top-3 left-3 glass px-2 py-1 rounded-lg text-xs font-bold text-yellow-500">
+                                <i class="fas fa-star"></i> {{ movie.rating|default:"N/A" }}
+                            </div>
+                        </div>
+                        <div class="mt-4 px-1">
+                            <h4 class="font-bold text-gray-100 group-hover:text-red-500 transition truncate">{{ movie.title }}</h4>
+                            <div class="flex justify-between mt-1">
+                                <span class="text-xs text-gray-500">{{ movie.year }}</span>
+                                <span class="text-[10px] text-gray-400 uppercase tracking-widest">{{ movie.category.name }}</span>
+                            </div>
+                        </div>
+                    </a>
+                </div>
+                {% empty %}
+                <div class="col-span-full py-20 text-center">
+                    <i class="fas fa-film text-6xl text-gray-700 mb-4"></i>
+                    <p class="text-gray-500 text-xl font-light">Kechirasiz, hech qanday kino topilmadi.</p>
+                </div>
+                {% endfor %}
+            </div>
+        </section>
+    </main>
+
+    <footer class="glass mt-20 p-12 text-center border-t border-white/5">
+        <p class="text-gray-500 text-sm">© 2026 Kino Platforma. Barcha huquqlar himoyalangan.</p>
+        <div class="mt-4 flex justify-center gap-6 text-gray-400">
+            <a href="#" class="hover:text-white"><i class="fab fa-telegram-plane"></i></a>
+            <a href="#" class="hover:text-white"><i class="fab fa-instagram"></i></a>
+            <a href="#" class="hover:text-white"><i class="fab fa-tiktok"></i></a>
+        </div>
+    </footer>
+
+</body>
+</html>
